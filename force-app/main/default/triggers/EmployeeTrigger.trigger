@@ -1,0 +1,19 @@
+trigger EmployeeTrigger on Employee__c (after insert, before delete, after delete, after undelete) {
+    if(Trigger.isDelete){
+        if(Trigger.isBefore){
+            EmployeeTriggerHandler.checkEmplyessActive(Trigger.old);
+        }
+    }
+    if(Trigger.isAfter){
+        if(Trigger.isInsert){
+            EmployeeTriggerHandler.updateEmployeeCount(Trigger.new);
+        }
+        if(Trigger.isDelete){
+            EmployeeTriggerHandler.updateEmployeeCount(Trigger.old);
+        }
+        if(Trigger.isunDelete){
+            EmployeeTriggerHandler.updateEmployeeActive(Trigger.new);
+            EmployeeTriggerHandler.updateEmployeeCount(Trigger.new);
+        }
+    }
+}
