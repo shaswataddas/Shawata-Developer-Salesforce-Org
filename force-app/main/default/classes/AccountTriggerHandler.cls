@@ -69,4 +69,22 @@ public with sharing class AccountTriggerHandler {
             update accountsToUpdate;
         }
     }
+
+    public static void insertDefaultContactForBusinessAccount(List<Account> newAccountList){
+        List<Contact> contactsToInsert = new List<Contact>();
+        for(Account iterAccount : newAccountList){
+            if(iterAccount.IsPersonAccount == false){
+                Contact defaultContact = new Contact(
+                    FirstName = 'Default',
+                    LastName = iterAccount.Name,
+                    AccountId = iterAccount.Id,
+                    Email = iterAccount.PersonEmail
+                );
+                contactsToInsert.add(defaultContact);
+            }
+        }
+        if(!contactsToInsert.isEmpty()){
+            insert contactsToInsert;
+        }
+    }
 }
