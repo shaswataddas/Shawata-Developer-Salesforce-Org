@@ -23,4 +23,33 @@ public with sharing class OpportunityTriggerHandler {
             update accountsToUpdate;
         }
     }
+    public static void setPriority(List<Opportunity> newOpportunityList){
+        for(Opportunity iterOpportunity : newOpportunityList){
+            if(iterOpportunity.Amount != null && iterOpportunity.amount > 1000000){
+                iterOpportunity.Priority__c = 'High';
+            }else{
+                iterOpportunity.Priority__c = 'Normal';
+            }
+        }
+    }
+    public static void createTasksForHighValueOpportunities(List<Opportunity> opportunityList){
+        List<Task> newFollowupTask = new List<Task>();
+        for(Opportunity iterOpportunity : opportunityList){
+            if(iterOpportunity.Priority__c != null && iterOpportunity.Priority__c == 'High'){
+                newFollowupTask.add(
+                    new Task(
+                        Subject = 'Follow up Task for High valued Opportunity',
+                        Status = 'Not Started',
+                        Priority = 'High',
+                        ActivityDate = Date.today().addDays(7),
+                        OwnerId = UserInfo.getUserId(),
+                        WhatId = iterOpportunity.Id
+                    )
+                );
+            }
+        }
+        if(!newFollowupTask.isEmpty()){
+            insert newFollowupTask;
+        }
+    }
 }

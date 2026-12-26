@@ -1,13 +1,19 @@
-trigger OpportunityTrigger on Opportunity (after insert, after update, after delete) {
+trigger OpportunityTrigger on Opportunity (before insert, after insert, after update, after delete) {
     if(Trigger.isAfter){
         if(Trigger.isInsert){
             OpportunityTriggerHandler.updateRelatedAccountAmount(Trigger.new);
+            OpportunityTriggerHandler.createTasksForHighValueOpportunities(Trigger.new);
         }
         if(Trigger.isUpdate){
             OpportunityTriggerHandler.updateRelatedAccountAmount(Trigger.new);
         }
         if(Trigger.isDelete){
             OpportunityTriggerHandler.updateRelatedAccountAmount(Trigger.old);
+        }
+    }
+    if(Trigger.isBefore){
+        if(Trigger.isInsert){
+            OpportunityTriggerHandler.setPriority(Trigger.new);
         }
     }
 }
